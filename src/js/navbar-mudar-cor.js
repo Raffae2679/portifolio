@@ -1,11 +1,23 @@
-(function () {
-    var menu = document.getElementById('menu'); // colocar em cache
-    var menu_lateral = document.getElementById('menu_lateral')
-    window.addEventListener('scroll', function () {
-        if (window.scrollY > 0) menu.classList.add('movimento'); // > 0 ou outro valor desejado
-        else menu.classList.remove('movimento');
+'use strict';
 
-        if (window.scrollY > 0) menu_lateral.classList.add('movimento');
-        else menu_lateral.classList.remove('movimento')
-    });
+(() => {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const updateHeader = () => header.classList.toggle('has-scrolled', scrollY > 10);
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  if (!('IntersectionObserver' in window)) return;
+  const links = [...header.querySelectorAll('.nav-links a')];
+  const sections = links.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      links.forEach(link => {
+        if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+  }, { rootMargin: '-15% 0px -45% 0px', threshold: 0 });
+  sections.forEach(section => observer.observe(section));
 })();

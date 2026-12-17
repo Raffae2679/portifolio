@@ -1,44 +1,38 @@
-class MobileNavbar {
-    constructor(mobileMenu, navList, navLinks) {
-        this.mobileMenu = document.querySelector(mobileMenu);
-        this.navList = document.querySelector(navList);
-        this.navLinks = document.querySelectorAll(navLinks);
-        this.activeClass = "active";
+'use strict';
 
-        this.handleClick = this.handleClick.bind(this);
+(() => {
+  const navigation = document.querySelector('.navigation');
+  const toggle = navigation?.querySelector('.menu-toggle');
+  const links = navigation?.querySelector('.nav-links');
+  if (!toggle || !links) return;
+  const mobile = matchMedia('(max-width: 899px)');
+
+  function closeMenu(returnFocus = false) {
+    toggle.setAttribute('aria-expanded', 'false');
+    links.classList.remove('is-open');
+    if (returnFocus) toggle.focus();
+  }
+
+  toggle.hidden = false;
+  navigation.classList.add('nav-ready');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    links.classList.toggle('is-open', open);
+  });
+  links.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      closeMenu(true);
     }
-
-    animateLinks() {
-        this.navLinks.forEach((link, index) => {
-            link.style.animation
-                ? (link.style.animation = "")
-                : (link.style.animation = `navLinkFade 0.5s ease forwards ${index / 7 + 0.3
-                    }s`);
-        });
-    }
-
-    handleClick() {
-        this.navList.classList.toggle(this.activeClass);
-        this.mobileMenu.classList.toggle(this.activeClass);
-        this.animateLinks();
-    }
-
-    addClickEvent() {
-        this.mobileMenu.addEventListener("click", this.handleClick);
-    }
-
-    init() {
-        if (this.mobileMenu) {
-            this.addClickEvent();
-        }
-        return this;
-    }
-}
-
-const mobileNavbar = new MobileNavbar(
-    ".mobile-menu",
-    ".nav-list",
-    ".nav-list li",
-);
-
-mobileNavbar.init();
+  });
+  document.addEventListener('click', event => {
+    if (!navigation.contains(event.target)) closeMenu();
+  });
+  navigation.addEventListener('focusout', event => {
+    if (event.relatedTarget && !navigation.contains(event.relatedTarget)) closeMenu();
+  });
+  mobile.addEventListener('change', () => closeMenu());
+})();

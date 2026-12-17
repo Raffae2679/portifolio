@@ -1,0 +1,7 @@
+/Profile.pdf
+**/__pycache__/
+*.pyc
+.DS_Store
+# Preserve legacy images locally; publish only reviewed portfolio assets.
+/src/img/*
+!/src/img/portfolio/
