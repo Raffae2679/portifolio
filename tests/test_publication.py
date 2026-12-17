@@ -102,12 +102,12 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("Graduação concluída; colação de grau prevista para 2027", text)
         self.assertNotIn("Profile.pdf", text)
 
-    def test_deflexai_repository_link(self):
+    def test_deflexai_site_link(self):
         markup = Markup()
         markup.feed((ROOT / "index.html").read_text(encoding="utf-8"))
         links = [
             link for link in markup.external_links
-            if link.get("href") == "https://github.com/Raffae2679/DeflexIA"
+            if link.get("href") == "https://raffae2679.github.io/DeflexIA/"
         ]
         self.assertEqual(len(links), 1)
         self.assertTrue({"noopener", "noreferrer"}.issubset(links[0]["rel"].split()))
